@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Leaderboard | PriceDrop Elite Gaming</title>
+    <meta name="description" content="View the top ranking teams and champions of PriceDrop tournaments.">
+    <link rel="stylesheet" href="./style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .leaderboard-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--gold-gradient);
+            color: #000;
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(212, 182, 140, 0.3);
+        }
+
+        .leaderboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .leaderboard-list {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .leaderboard-list.active {
+            display: block;
+        }
+
+        .leader-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: var(--forest-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .leader-row:hover {
+            border-color: var(--champagne-muted);
+            transform: translateX(10px);
+            background: rgba(212, 182, 140, 0.05);
+        }
+
+        .rank {
+            font-family: var(--font-logo);
+            font-size: 1.5rem;
+            color: var(--champagne);
+            font-weight: 800;
+        }
+
+        .rank.top-3 {
+            font-size: 2rem;
+        }
+
+        .rank-1 {
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .rank-2 {
+            color: #C0C0C0;
+            text-shadow: 0 0 10px rgba(192, 192, 192, 0.5);
+        }
+
+        .rank-3 {
+            color: #CD7F32;
+            text-shadow: 0 0 10px rgba(205, 127, 50, 0.5);
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .team-avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--glass);
+            border: 1px solid var(--champagne-muted);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--champagne);
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: var(--font-logo);
+            color: var(--champagne);
+            font-weight: 700;
+        }
+
+        .header-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            padding: 10px 20px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+
+            .leader-row,
+            .header-row {
+                grid-template-columns: 50px 1fr 80px;
+            }
+
+            .header-row div:last-child,
+            .leader-row div:last-child {
+                display: none;
+            }
+
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body style="background: #000;">
+    <div id="app">
+        <!-- Background Elements -->
+        <div class="grid-overlay"></div>
+        <div class="scanner-line"></div>
+
+        <!-- Nav -->
+        <nav>
+            <div class="logo">
+                <i data-lucide="crosshair"></i>
+                PRICE<span> DROP</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="games.html">Games</a>
+                <a href="leaderboard.html" class="active">Leaderboard</a>
+                <a href="profile.html">Profile</a>
+            </div>
+        </nav>
+
+        <main>
+            <section style="padding: 100px 0;">
+                <div class="container">
+                    <div class="section-title">
+                        <p>hall of fame</p>
+                        <h2 class="glitch-text">Tournament Leaderboard</h2>
+                    </div>
+
+                    <div class="leaderboard-tabs">
+                        <button class="tab-btn active" onclick="switchTab('bgmi')">BGMI</button>
+                        <button class="tab-btn" onclick="switchTab('freefire')">FREE FIRE</button>
+                    </div>
+
+                    <div class="leaderboard-container">
+                        <div class="header-row">
+                            <div>Pos</div>
+                            <div>Team Name</div>
+                            <div>Matches</div>
+                            <div>Earnings</div>
+                        </div>
+
+                        <!-- BGMI Leaderboard -->
+                        <div id="bgmi-list" class="leaderboard-list active">
+                            <div class="leader-row fade-in stagger-1">
+                                <div class="rank top-3 rank-1">01</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">TX</div>
+                                    <div class="team-name">Team Xspark</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">42</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹8,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in stagger-2">
+                                <div class="rank top-3 rank-2">02</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">SG</div>
+                                    <div class="team-name">Soul Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">38</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹2,400</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in stagger-3">
+                                <div class="rank top-3 rank-3">03</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">GE</div>
+                                    <div class="team-name">GodLike Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">45</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹5,00</span></div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">04</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">OG</div>
+                                    <div class="team-name">Orange Rock</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">31</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹41,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">05</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">8B</div>
+                                    <div class="team-name">8Bit Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">29</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹33,500</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">06</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">RV</div>
+                                    <div class="team-name">Revenant</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">25</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹28,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">07</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">M7</div>
+                                    <div class="team-name">Medal Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">22</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹22,100</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">08</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">BL</div>
+                                    <div class="team-name">Blind Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">20</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹19,500</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">09</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">HS</div>
+                                    <div class="team-name">Hydra Squad</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">18</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹15,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row fade-in">
+                                <div class="rank">10</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">GR</div>
+                                    <div class="team-name">Global Esports</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">15</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹12,400</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FREE FIRE Leaderboard -->
+                        <div id="freefire-list" class="leaderboard-list">
+                            <div class="leader-row">
+                                <div class="rank top-3 rank-1">01</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">TE</div>
+                                    <div class="team-name">Total Gaming</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">55</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹92,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank top-3 rank-2">02</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">DN</div>
+                                    <div class="team-name">Desi Gamers</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">48</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹75,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank top-3 rank-3">03</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">NS</div>
+                                    <div class="team-name">Naman Squad</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">42</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹60,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">04</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">TS</div>
+                                    <div class="team-name">Two Side Gamers</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">39</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹48,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">05</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">GT</div>
+                                    <div class="team-name">Gyan Gaming</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">35</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹42,500</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">06</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">AS</div>
+                                    <div class="team-name">AS Gaming</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">30</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹35,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">07</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">LG</div>
+                                    <div class="team-name">Lokesh Gamer</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">28</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹31,200</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">08</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">BB</div>
+                                    <div class="team-name">Badge 99</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">25</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹25,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">09</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">RV</div>
+                                    <div class="team-name">Raistar Voice</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">22</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹20,000</span>
+                                </div>
+                            </div>
+                            <div class="leader-row">
+                                <div class="rank">10</div>
+                                <div class="team-info">
+                                    <div class="team-avatar">SK</div>
+                                    <div class="team-name">SK Sabir Boss</div>
+                                </div>
+                                <div><span class="stat-label">Matches</span><span class="stat-value">20</span></div>
+                                <div><span class="stat-label">Earnings</span><span class="stat-value">₹18,500</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer
+            style="padding: 60px 0; border-top: 1px solid var(--glass-border); text-align: center; color: var(--text-secondary);">
+            <div class="container">
+                <p>&copy; 2026 PriceDrop Tournaments. All rights reserved.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px;">
+                    <a href="#" style="color: var(--text-secondary);">Privacy Policy</a>
+                    <a href="#" style="color: var(--text-secondary);">Terms of Service</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function switchTab(type) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update lists
+            document.querySelectorAll('.leaderboard-list').forEach(list => list.classList.remove('active'));
+            document.getElementById(type + '-list').classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
